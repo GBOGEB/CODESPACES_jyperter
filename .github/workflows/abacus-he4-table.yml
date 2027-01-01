@@ -1,12 +1,12 @@
 name: ABACUS He-4 table
 
-# Rebuilds the committed table from ABACUS at the pinned commit and fails on any difference.
+# Rebuilds the committed table from the ABACUS provider that CODEX pins and fails on any difference.
+# To move to a newer pin: change the CODEX commit below and run tools/he4_consumer.py --write from it.
 
 on:
   pull_request:
     paths:
       - 'data/abacus_he4/**'
-      - 'scripts/export_abacus_he4_table.py'
       - 'src/property_table_backend.py'
       - 'src/helium_flow.py'
       - 'tests/test_abacus_he4_table.py'
@@ -24,16 +24,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: GBOGEB/CODEX/.github/actions/verify-he4-consumer@0c8b9a7e09a01bca454b8eeb2405c6992711677e
         with:
-          repository: GBOGEB/ABACUS
-          ref: 4c2f6695b177975c8983aff74e00ea37905835e3
-          path: .abacus
-          sparse-checkout: models/helium_properties
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m pip install CoolProp==7.2.0 pandas pytest
-      - run: python scripts/export_abacus_he4_table.py --abacus .abacus --check
+          table: data/abacus_he4
+      - run: python -m pip install pandas pytest
       - run: python -m pytest -q tests/test_abacus_he4_table.py tests/test_controlled_property_table.py tests/test_helium_property_boundary.py
