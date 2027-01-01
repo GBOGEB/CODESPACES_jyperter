@@ -1,0 +1,39 @@
+name: ABACUS He-4 table
+
+# Rebuilds the committed table from ABACUS at the pinned commit and fails on any difference.
+
+on:
+  pull_request:
+    paths:
+      - 'data/abacus_he4/**'
+      - 'scripts/export_abacus_he4_table.py'
+      - 'src/property_table_backend.py'
+      - 'src/helium_flow.py'
+      - 'tests/test_abacus_he4_table.py'
+      - '.github/workflows/abacus-he4-table.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: GBOGEB/ABACUS
+          ref: 4c2f6695b177975c8983aff74e00ea37905835e3
+          path: .abacus
+          sparse-checkout: models/helium_properties
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install CoolProp==7.2.0 pandas pytest
+      - run: python scripts/export_abacus_he4_table.py --abacus .abacus --check
+      - run: python -m pytest -q tests/test_abacus_he4_table.py tests/test_controlled_property_table.py tests/test_helium_property_boundary.py

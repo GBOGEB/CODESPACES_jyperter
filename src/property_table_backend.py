@@ -117,3 +117,11 @@ class ControlledPropertyTable:
             "production_credit_allowed": self.production_credit_allowed,
             "interpolation": "DISABLED_FAIL_CLOSED",
         }
+
+
+ABACUS_HE4 = Path(__file__).resolve().parents[1] / "data" / "abacus_he4"
+
+
+def abacus_he4_table() -> ControlledPropertyTable:
+    """He-4 points exported from the pinned ABACUS provider (T > 4.5 K, comparative use)."""
+    return ControlledPropertyTable(ABACUS_HE4 / "points.csv", ABACUS_HE4 / "manifest.json", mode="COMPARATIVE")
